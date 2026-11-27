@@ -3,3 +3,4 @@ pypsa>=1.4,<1.5
 highspy
 pandas
 matplotlib
+numpy
