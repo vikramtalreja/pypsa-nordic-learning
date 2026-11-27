@@ -1,5 +1,14 @@
 # Learn PyPSA using one miniature Nordic market
 
+
+> **Two complementary tutorials:** [Nordic / zonal](learn_pypsa_nordic.py) and [Texas ERCOT-style / nodal](learn_pypsa_ercot.py). See [Part II: nodal vs zonal fundamentals](#part-ii--texas-ercot-nodal-pricing-versus-europes-bidding-zone-model).
+
+| Learning track | Script | Network abstraction | Modelled prices |
+|---|---|---|---|
+| Nordic bidding zones | `learn_pypsa_nordic.py` | Bidding-zone `Bus` + transfer `Link` | Zonal prices (EUR/MWh) |
+| ERCOT-inspired electrical grid | `learn_pypsa_ercot.py` | Physical-node `Bus` + AC `Line` | Nodal LMPs (USD/MWh) |
+
+
 This is a **teaching model**, not a Nordic market calibration. All inputs are invented. Compatible API target: **PyPSA 1.4.x**.
 
 ## Get started
@@ -135,6 +144,29 @@ Primary institutional references:
 | Does changing PyPSA imports switch market design automatically? | **No** | **No** |
 | Actual market-clearing algorithm reproduced? | **No**, educational DC-OPF, not full ERCOT SCED | **No**, simplified cost-minimization, not EUPHEMIA |
 | Units | MW, MWh, USD/MWh | MW, MWh, EUR/MWh |
+
+
+
+### A hand-calculated 2-node congestion example (before running PyPSA)
+
+This separate **2-bus arithmetic exercise** is simpler than the 3-bus ERCOT script and is not a model result:
+
+- West has unlimited gas at **$30/MWh**; East has unlimited gas at **$100/MWh**.
+- East requires **80 MW for exactly one hour**, West requires no electricity.
+- A West-to-East transfer connection can carry **at most 40 MW**.
+
+Cheapest feasible dispatch: West makes 40 MWh and East makes 40 MWh.
+
+```text
+Total variable cost = (40 MWh × $30/MWh) + (40 MWh × $100/MWh)
+                    = $1,200 + $4,000 = $5,200
+West LMP ≈ $30/MWh           (another local MWh uses cheap West supply)
+East LMP ≈ $100/MWh          (another local MWh uses expensive East supply)
+Price difference = $70/MWh  (congestion-induced separation)
+Lossless congestion surplus = 40 MWh × ($100 - $30)/MWh = $2,800
+```
+
+If the transfer capacity expands to **80 MW**, East can import all its power: cost becomes `80 × $30 = $2,400`, and both locations have a common $30/MWh marginal price (assuming spare cheap generation). In more than two physical nodes, **KVL and PTDFs** complicate this straightforward transfer-limit picture; the ERCOT Python script shows that next.
 
 ## Equations — read them alongside the Python functions
 
