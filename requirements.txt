@@ -1,0 +1,5 @@
+# The tutorials target the PyPSA 1.4 public API.
+pypsa>=1.4,<1.5
+highspy
+pandas
+matplotlib
